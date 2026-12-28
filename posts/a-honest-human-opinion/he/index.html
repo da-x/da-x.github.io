@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("theme");
+        var dark = theme === "dark" || (theme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var inverse = localStorage.getItem("code-theme") === "enabled";
+        if (dark) document.documentElement.classList.add("dark");
+        if (inverse) document.documentElement.classList.add("code-theme-inverse");
+      } catch (e) {}
+    })();
+  </script>
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-35403825-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "UA-35403825-1");
+  </script>
+  
+  <title>דעה אנושית כנה | Dan Aloni</title>
+  <meta name="description" content="Dan Aloni">
+  <link rel="canonical" href="https://blog.aloni.org/posts/a-honest-human-opinion/he/">
+  <meta name="theme-color" content="#fff">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" as="font" href="/fonts/vendor/jost/jost-v4-latin-regular.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="/fonts/vendor/jost/jost-v4-latin-700.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/main.css">
+  <link rel="stylesheet" href="/highlight.css">
+  <link rel="alternate" type="application/atom+xml" title="Dan Aloni" href="/atom.xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '\\[', right: '\\]', display: true}
+          ], ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']});"></script>
+  <script defer src="/js/main.js"></script>
+</head>
+<body>
+  <script>
+    document.body.classList.toggle("dark", document.documentElement.classList.contains("dark"));
+    document.body.classList.toggle("code-theme-inverse", document.documentElement.classList.contains("code-theme-inverse"));
+  </script>
+  <div class="site-shell">
+    <div class="header-bar"></div>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <input class="menu-btn" type="checkbox" id="menu-btn">
+        <label class="menu-icon" for="menu-btn" aria-label="Menu"><span></span></label>
+        <a class="brand" href="/">Dan Aloni</a>
+        <nav class="main-nav" aria-label="Site">
+          <a href="/pages/about/intro/">Pages</a>
+          <a href="/posts/">Recent</a>
+          
+          <a href="/archive/">Archive</a>
+          <a href="/tags/">Tags</a>
+          <a href="/categories/">Categories</a>
+        </nav>
+        <div class="header-tools">
+          <button id="mode" class="icon-btn" type="button" aria-label="Toggle dark mode">
+            <span class="toggle-dark" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </span>
+            <span class="toggle-light" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </span>
+          </button>
+          <button id="code-mode" class="icon-btn code-btn" type="button" aria-label="Toggle code theme">
+            <span class="code-toggle-dark" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="26" height="30" viewBox="-2 0 28 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path><text x="-2" y="34" font-size="10" stroke-width="1" font-family="Jost, sans-serif" font-weight="100">CODE</text></svg>
+            </span>
+            <span class="code-toggle-light" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="26" height="30" viewBox="-2 0 28 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line><text x="-2" y="34" font-size="10" stroke-width="1" font-family="Jost, sans-serif" font-weight="100">CODE</text></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="post-main">
+      
+  <div class="wrap post-wrap">
+    <div class="post-layout has-contents">
+      <header class="blog-header">
+        <h1>דעה אנושית כנה</h1>
+        
+        <p class="blog-author">דן אלוני</p>
+        <p class="meta">
+          27 בדצמבר 2026 · <strong>4 דקות קריאה</strong>
+        </p>
+        
+          <nav class="post-languages" hidden data-current-lang="he" aria-label="Post languages">
+            
+              <a class="post-language" href="/posts/a-honest-human-opinion/" data-lang="en" hidden lang="en" title="en">
+                <span aria-hidden="true">🇬🇧</span>
+                <span class="visually-hidden">en</span>
+              </a>
+            
+              <a class="post-language" href="/posts/a-honest-human-opinion/he/" data-lang="he" hidden lang="he" title="he">
+                <span aria-hidden="true">🇮🇱</span>
+                <span class="visually-hidden">he</span>
+              </a>
+            
+          </nav>
+        
+      </header>
+      
+        <div class="contents-spacer" aria-hidden="true"></div>
+      
+    </div>
+  </div>
+  <hr class="post-rule">
+  <div class="wrap post-wrap">
+    
+      <details class="contents-mobile">
+        <summary>תוכן</summary>
+        <nav aria-label="תוכן">
+          <ol>
+            
+              <li>
+                <a href="#section">איך הגענו לכאן</a>
+              </li>
+            
+              <li>
+                <a href="#the-melt">איך אני מרגיש לגבי ‘ההתכה’ (“The Melt”)</a>
+              </li>
+            
+              <li>
+                <a href="#section-2">מה החברים שלי עושים</a>
+              </li>
+            
+              <li>
+                <a href="#section-3">לאן הלאה</a>
+              </li>
+            
+          </ol>
+        </nav>
+      </details>
+    
+    <div class="post-layout has-contents">
+      <article class="post">
+        <div class="content"><p>לא כתבתי כאן כבר כשלוש שנים ארוכות, והגיע הזמן.</p>
+<p>ככל שדעות מקוונות שאינן של בינה מלאכותית נעשות נדירות יותר ככל שאנחנו מתקדמים אל העידן החדש הזה, אני מעוניין להציג את נקודת המבט שלי על מה שקורה.</p>
+<h2 id="section">איך הגענו לכאן</h2>
+<p>ב-2017 שיחקתי עם <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">ה-RNN של Karpathy</a> על ה-GPU הביתי שלי, ונדהמתי שהוא יכול להדפיס קוד קרנל חסר היגיון.</p>
+<div id="x-expand-1" class="x-expand-panel" hidden>
+<blockquote class="twitter-tweet"><a href="https://x.com/DanAloni/status/1195069267764563968"></a></blockquote>
+</div>
+<p>ב-2019 <a href="https://x.com/DanAloni/status/1195069267764563968">“שוחחתי” ברשת עם ה-GPT הראשון</a> <span class="x-expand">(<button type="button" class="x-expand-link" aria-expanded="false" aria-controls="x-expand-1" aria-label="Expand post on X: “שוחחתי” ברשת עם ה-GPT הראשון" data-show="expand" data-hide="hide">expand</button>)</span> שאפשר זאת. ראיתי את הפוטנציאל - אמרתי לחברים שהטכנולוגיה הזאת בשלב מסוים תהיה מפותחת מספיק כדי ליצור תוכנות  מאפס מהמדריך למשתמש. לקחתי את <code>git</code> כדוגמה לתוכנה מתועדת היטב.</p>
+<p>ב-2022, כש-ChatGPT יצא, הייתי משתמש מהיום הראשון. הסתכלתי עם עמית לעבודה על איך המודל עונה על שאלות ראיון בתחום התוכנה. מאחר שהיה אפשר לשלם, שילמתי על GPT 4 והשתמשתי בו לייעוץ בקוד הרבה לפני שעמיתים התחילו להשתמש ב-Cursor. עכשיו אני משתמש בחשבון Grok Ultra.</p>
+<p>אנחנו כבר שם. אפשר לייצר כל תוכנה מספציפיקציה, וככל שהספציפיקציה יותר מדויקת הבדיקות יותר טובות והיישום יותר קולע. לעצמי, אני רואה איך הבינה המלאכותית סוללת את דרכה אל כל דבר, ודמיינתי עתידים אפשריים ששייכים לאופטימיסטים. אני עדיין נוטה להיות אופטימי לגבי זה.</p>
+<h2 id="the-melt">איך אני מרגיש לגבי ‘ההתכה’ (“The Melt”)</h2>
+<p>ההתכה, “The Melt” - הוא השם שאני נותן לעידן החדש שהגענו אליו שבו ניתן ליצור תוכנה איכותית באופן זול ביותר. <a href="https://lucumr.pocoo.org/2026/12/27/endings-and-beginnings/">הפוסט האחרון של Armin Ronacher</a> מנתח זאת די טוב.</p>
+<div id="x-expand-2" class="x-expand-panel" hidden>
+<blockquote class="twitter-tweet"><a href="https://x.com/bendee983/status/2136190832201830785"></a></blockquote>
+</div>
+<p>יש לי רגשות מעורבים. בין ההבחנה של <a href="https://x.com/bendee983/status/2136190832201830785">Coder-vs-Builder</a> <span class="x-expand">(<button type="button" class="x-expand-link" aria-expanded="false" aria-controls="x-expand-2" aria-label="Expand post on X: Coder-vs-Builder" data-show="expand" data-hide="hide">expand</button>)</span>, אני מוצא את עצמי איפשהו באמצע. אצטרך למצוא מקורות אחרים ל-‘flow state’, שהחליף אצלי מדיטציה ברוב חיי, אז זה היה קצת מרגיע ואני מתגעגע לזה. ובכל זאת, זה דיי מרגש לרצות שתוכנה שאתה מדמיין תהיה קיימת - והופ! הקוד קיים ועובד. כמו כן, נהניתי לכתוב קוד הרבה יותר מאשר לקרוא אותו, אז כן, אם סוכנים עושים code review טוב יותר ממני, אני בעד האינטליגנציה העל-אנושית שלהם.</p>
+<p>עוד לפני כתיבת קוד עם בינה מלאכותית אהבתי להתאים את מערכת ההפעלה שלי ליעילות גבוהה. עם זאת הייתי מוגבל בכמה שיכולתי להתאים. עכשיו אני לא מרגיש מוגבל בכלל, ואני אוהב את הקסטומיזציה יותר מאי פעם. יש לי עכשיו קורא RSS משלי, מאמן “חזרה מרווחת” משלי, אתר משלי למעקב אחר מדדי בריאות. זה היה גובל בטירוף לכתוב ‘person portal’ משלי לפני הבינה המלאכותית. אבל עכשיו יש לי ‘person portal’ משלי. אפילו הקוד שמייצר את קובצי ה-HTML של האתר הזה הוא עכשיו מחולל אתרים סטטי שנכתב כולו ב-vibe coding, עם סט ייחודי משלו של תכונות.</p>
+<p>אני אוהב את זה, אבל אני שקוע בחשש, ואני יודע זאת רק משום שתיכנות שזור במידה מסוימת בזהות שלי, ותיכנות היה תמיד ענין הנדסי לוגי ומוצק אבל עכשיו היא יותר כמו חול שנמס לי בידיים. זה מעין שיחרור מסויים בחיים, כי עכשיו אפשר לבנות יותר מסתם ארמונות חול.</p>
+<p><strong>אתה לא צריך זיכרון.</strong> ליתר דיוק, אתה לא צריך זיכרון אסוציאטיבי לדברים טיפשיים שבינה מלאכותית יכולה לחפש מהר יותר ממך.</p>
+<p>דוגמה: פעם זכרתי ש’פרמטר למספר שורות הקשר ב-<code>git diff</code> הוא <code>U&lt;number&gt;</code>, אבל עכשיו אני לא צריך, כי אני יכול לשלוח מיד את השאלה הזו לתשובה דרך בינה מלאכותית. כך גם לגבי הרבה ‘שאילתות מוח ביולוגיות’ אחרות שהיינו בעבר מריצים כל היום.</p>
+<p>אז עכשיו אני יכול להשתמש במשאבי המוח הביולוגי שלי לדברים אחרים; אולי סוף סוף אוכל להתאמן מספיק כדי לנגן את <a href="https://www.youtube.com/watch?v=_7M8f9mXuMg">חלק 3 של הסימפוניה ה 14 של בהוטובן</a>. הנה מקור אלטרנטיבי להרבה flow state.</p>
+<p><strong>אתה לא צריך להיות kernel hacker.</strong> הסוכן הוא עכשיו kernel hacker; אתה רק מפקח. אפשר לפתור הרבה יותר בעיות קרנל!</p>
+<p><strong>הישגי הקוד שלך כבר לא מרשימים.</strong> זה היה מרשים אם הצלחת לבצע אותם לפני הבינה המלאכותית, ואנשים זוכרים אותך בגלל זה.</p>
+<h2 id="section-2">מה החברים שלי עושים</h2>
+<div id="x-expand-3" class="x-expand-panel" hidden>
+<blockquote class="twitter-tweet"><a href="https://x.com/theallinpod/status/2124323770374488509"></a></blockquote>
+</div>
+<p>ייצור תוכנה איכותית נהיה זול עוד יותר ויותר, אז נראה שכולם מנסים לבנות ‘software factories’ ו-‘לעשות משהו עם סוכני AI’ בצורה כלשהי. בלי להיכנס לפרטים של כל מוצר, הם נראים לי דומים מאוד אחד לשני, אבל אולי אני טועה ויש הרבה יותר נישות וחפירים בבינה מלאכותית. או שאולי זה “the melt” מנקודת המבט העסקית. אולי 9-10 תאגידי ענק בעתיד בולעים את כל השאר, כמו ש<a href="https://x.com/theallinpod/status/2124323770374488509">התחזית של Chamath Palihapitiya</a> <span class="x-expand">(<button type="button" class="x-expand-link" aria-expanded="false" aria-controls="x-expand-3" aria-label="Expand post on X: התחזית של Chamath Palihapitiya" data-show="expand" data-hide="hide">expand</button>)</span> רומזת.</p>
+<p>אני מאחל לכולם בהצלחה; אלה זמנים מאתגרים ומעניינים גם למי שאינם עוסקים בכתיבת קוד.</p>
+<h2 id="section-3">לאן הלאה</h2>
+<p>אל תטעו, כך נראית הסינגולריות בתוכנה, כלומר יש לנו בינה מלאכותית על-אנושית ברמת האלקטרונים, אבל לא ברמת האטומים, אבל זו הצצה למה שעתיד לבוא. הבינה המלאכותית שיש לנו בסוף 2026 היא כבר מהנדסת על-אנושית, כי היא בלתי נלאית ויכולה להחזיק סדר גודל של פרטים בהשוואה למוח אנושי. אני לא רואה סיבה שלא תהיה על-אנושית גם ב“עבודות אחרות“.</p>
+<p>אולי מאוחר יותר זה ישפיע גם על תכנון החומרה של שבבים, וזה יתרגם את עצמו לעבודה ברובוטיקה ויאפשר לה לתפעל אטומים, שבהם זמינות החומרים והפעולות הכימיות הן הגבולות התחתונים היחידים של מהירות הפעולות.</p>
+<p>ההשלכות הכלכליות של זה משמעותיות, אבל בסופו של דבר האופן שבו זה משפיע עלינו תלוי באילו מדיניות ממשלות ומוסדות פיננסיים אוכפים. זה יהיה נושא לפוסט אחר.</p>
+</div>
+        
+          <p class="post-tags">
+            הפוסט תוייג
+            
+              '<a href="/tags/ai/">AI</a>'
+          </p>
+        
+      </article>
+      
+        <aside class="contents-desktop">
+          <nav aria-label="תוכן">
+            <p class="contents-title">תוכן</p>
+            <ol>
+              
+                <li>
+                  <a href="#section">איך הגענו לכאן</a>
+                </li>
+              
+                <li>
+                  <a href="#the-melt">איך אני מרגיש לגבי ‘ההתכה’ (“The Melt”)</a>
+                </li>
+              
+                <li>
+                  <a href="#section-2">מה החברים שלי עושים</a>
+                </li>
+              
+                <li>
+                  <a href="#section-3">לאן הלאה</a>
+                </li>
+              
+            </ol>
+          </nav>
+        </aside>
+      
+    </div>
+  </div>
+  <hr class="post-rule post-rule-end">
+  <div class="wrap">
+    <div class="share-row">
+      <div class="share-group">
+        <h2 class="share-title">Share this post</h2>
+        <ul class="share-icons">
+          <li>
+            <a title="Share on X" target="_blank" rel="noopener noreferrer"
+               href="https://twitter.com/intent/tweet?text=%D7%93%D7%A2%D7%94%20%D7%90%D7%A0%D7%95%D7%A9%D7%99%D7%AA%20%D7%9B%D7%A0%D7%94%20by%20%40DanAloni&amp;url=https%3A//blog.aloni.org/posts/a-honest-human-opinion/he/">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg>
+              <span class="visually-hidden">Share on X</span>
+            </a>
+          </li>
+          <li>
+            <a title="Share on LinkedIn" target="_blank" rel="noopener noreferrer"
+               href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//blog.aloni.org/posts/a-honest-human-opinion/he/">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 01107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"></path></svg>
+              <span class="visually-hidden">Share on LinkedIn</span>
+            </a>
+          </li>
+          <li>
+            <button id="copy-link" class="share-copy" type="button" title="Copy post link">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M314.222 197.78c51.091 51.091 54.377 132.287 9.75 187.16-6.242 7.73-2.784 3.865-84.94 86.02-54.696 54.696-143.266 54.745-197.99 0-54.711-54.69-54.734-143.255 0-197.99 32.773-32.773 51.835-51.899 63.409-63.457 7.463-7.452 20.331-2.354 20.486 8.192a173.31 173.31 0 004.746 37.828c.966 4.029-.272 8.269-3.202 11.198L80.632 312.57c-32.755 32.775-32.887 85.892 0 118.8 32.775 32.755 85.892 32.887 118.8 0l75.19-75.2c32.718-32.725 32.777-86.013 0-118.79a83.722 83.722 0 00-22.814-16.229c-4.623-2.233-7.182-7.25-6.561-12.346 1.356-11.122 6.296-21.885 14.815-30.405l4.375-4.375c3.625-3.626 9.177-4.594 13.76-2.294 12.999 6.524 25.187 15.211 36.025 26.049zM470.958 41.04c-54.724-54.745-143.294-54.696-197.99 0-82.156 82.156-78.698 78.29-84.94 86.02-44.627 54.873-41.341 136.069 9.75 187.16 10.838 10.838 23.026 19.525 36.025 26.049 4.582 2.3 10.134 1.331 13.76-2.294l4.375-4.375c8.52-8.519 13.459-19.283 14.815-30.405.621-5.096-1.938-10.113-6.561-12.346a83.706 83.706 0 01-22.814-16.229c-32.777-32.777-32.718-86.065 0-118.79l75.19-75.2c32.908-32.887 86.025-32.755 118.8 0 32.887 32.908 32.755 86.025 0 118.8l-45.848 45.84c-2.93 2.929-4.168 7.169-3.202 11.198a173.31 173.31 0 014.746 37.828c.155 10.546 13.023 15.644 20.486 8.192 11.574-11.558 30.636-30.684 63.409-63.457 54.733-54.735 54.71-143.3-.001-197.991z"></path></svg>
+              <span class="visually-hidden">Copy post link</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      
+      <div class="share-group share-previous">
+        <a href="/posts/regret-minimization-test/">
+          <span class="share-title">Previous post</span>
+          <span class="share-previous-title">Regret Minimization Test</span>
+          <span class="share-previous-date">December 16, 2023</span>
+        </a>
+      </div>
+      
+      
+      <div class="share-group share-follow">
+        <h2 class="share-title">Follow author</h2>
+        <ul class="share-icons">
+          <li>
+            <a href="https://twitter.com/DanAloni" title="Follow author">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg>
+              <span class="visually-hidden">Follow author</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      
+    </div>
+  </div>
+
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="social-nav" aria-label="Social">
+      <a href="/atom.xml" aria-label="RSS">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/><path d="M5.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm-3-8.5a1 1 0 0 1 1-1c5.523 0 10 4.477 10 10a1 1 0 1 1-2 0 8 8 0 0 0-8-8 1 1 0 0 1-1-1zm0 4a1 1 0 0 1 1-1 6 6 0 0 1 6 6 1 1 0 1 1-2 0 4 4 0 0 0-4-4 1 1 0 0 1-1-1z"/></svg>
+      </a>
+      
+      <a href="https://x.com/DanAloni" aria-label="X">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg>
+      </a>
+      
+      
+      <a href="https://github.com/da-x" aria-label="GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+      </a>
+      
+    </nav>
+    <p class="copyright">© 2010-2026 Dan Aloni</p>
+  </footer>
+</body>
+</html>
