@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("theme");
+        var dark = theme === "dark" || (theme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var inverse = localStorage.getItem("code-theme") === "enabled";
+        if (dark) document.documentElement.classList.add("dark");
+        if (inverse) document.documentElement.classList.add("code-theme-inverse");
+      } catch (e) {}
+    })();
+  </script>
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-35403825-1"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "UA-35403825-1");
+  </script>
+  
+  <title>Suspended Continuity Detection | Dan Aloni</title>
+  <meta name="description" content="An approach to trust rooted devices with an unlocked bootloader">
+  <link rel="canonical" href="https://blog.aloni.org/posts/suspended-continuity-detection/">
+  <meta property="og:title" content="Suspended Continuity Detection">
+  <meta property="og:description" content="An approach to trust rooted devices with an unlocked bootloader">
+  <meta property="og:url" content="https://blog.aloni.org/posts/suspended-continuity-detection/">
+  <meta property="og:image" content="https://blog.aloni.org/social/posts/suspended-continuity-detection.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Dan Aloni">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Suspended Continuity Detection">
+  <meta name="twitter:description" content="An approach to trust rooted devices with an unlocked bootloader">
+  <meta name="twitter:image" content="https://blog.aloni.org/social/posts/suspended-continuity-detection.png">
+  
+  <meta name="twitter:site" content="@DanAloni">
+  <meta name="twitter:creator" content="@DanAloni">
+  
+  <meta name="theme-color" content="#fff">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" as="font" href="/fonts/vendor/jost/jost-v4-latin-regular.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="/fonts/vendor/jost/jost-v4-latin-700.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/main.css">
+  <link rel="stylesheet" href="/highlight.css">
+  <link rel="alternate" type="application/atom+xml" title="Dan Aloni" href="/atom.xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '\\[', right: '\\]', display: true}
+          ], ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']});"></script>
+  <script defer src="/js/main.js"></script>
+</head>
+<body>
+  <script>
+    document.body.classList.toggle("dark", document.documentElement.classList.contains("dark"));
+    document.body.classList.toggle("code-theme-inverse", document.documentElement.classList.contains("code-theme-inverse"));
+  </script>
+  <div class="site-shell">
+    <div class="header-bar"></div>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <input class="menu-btn" type="checkbox" id="menu-btn">
+        <label class="menu-icon" for="menu-btn" aria-label="Menu"><span></span></label>
+        <a class="brand" href="/">Dan Aloni</a>
+        <nav class="main-nav" aria-label="Site">
+          <a href="/pages/about/intro/">Pages</a>
+          <a href="/posts/">Recent</a>
+          
+          <a href="/archive/">Archive</a>
+          <a href="/tags/">Tags</a>
+          <a href="/categories/">Categories</a>
+        </nav>
+        <div class="header-tools">
+          <button id="mode" class="icon-btn" type="button" aria-label="Toggle dark mode">
+            <span class="toggle-dark" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </span>
+            <span class="toggle-light" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </span>
+          </button>
+          <button id="code-mode" class="icon-btn code-btn" type="button" aria-label="Toggle code theme">
+            <span class="code-toggle-dark" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="26" height="30" viewBox="-2 0 28 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path><text x="-2" y="34" font-size="10" stroke-width="1" font-family="Jost, sans-serif" font-weight="100">CODE</text></svg>
+            </span>
+            <span class="code-toggle-light" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="26" height="30" viewBox="-2 0 28 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line><text x="-2" y="34" font-size="10" stroke-width="1" font-family="Jost, sans-serif" font-weight="100">CODE</text></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="post-main">
+      
+  <div class="wrap post-wrap">
+    <div class="post-layout has-contents">
+      <header class="blog-header">
+        <h1>Suspended Continuity Detection</h1>
+        
+          <p class="blog-subtitle">An approach to trust rooted devices with an unlocked bootloader</p>
+        
+        <p class="blog-author">Dan Aloni</p>
+        <p class="meta">
+          January 1, 2027 · <strong>7 min read</strong>
+        </p>
+        
+      </header>
+      
+        <div class="contents-spacer" aria-hidden="true"></div>
+      
+    </div>
+  </div>
+  <hr class="post-rule">
+  <div class="wrap post-wrap">
+    
+      <details class="contents-mobile">
+        <summary>Contents</summary>
+        <nav aria-label="Table of contents">
+          <ol>
+            
+              <li>
+                <a href="#architecture">Architecture</a>
+              </li>
+            
+              <li>
+                <a href="#assumptions">Assumptions</a>
+              </li>
+            
+              <li>
+                <a href="#why-the-boot-chain-is-the-problem">Why the boot chain is the problem</a>
+              </li>
+            
+              <li>
+                <a href="#the-handoff">The handoff</a>
+              </li>
+            
+              <li>
+                <a href="#suspended-continuity">Suspended continuity</a>
+              </li>
+            
+              <li>
+                <a href="#wake-from-suspend-validation">Wake-from-suspend validation</a>
+              </li>
+            
+              <li>
+                <a href="#limits">Limits</a>
+              </li>
+            
+          </ol>
+        </nav>
+      </details>
+    
+    <div class="post-layout has-contents">
+      <article class="post">
+        <div class="content"><p>Using coding agents these days makes it very easy to do these two things:</p>
+<ul>
+<li>Hack devices such as phones and tablets and ‘fix them up’. Completely upgrade their software and continue to enjoy old devices.</li>
+<li>Attack said devices and install malware on them very efficiently. Think that your coding agent can infiltrate a key logger for any kind of software stack.</li>
+</ul>
+<p>Here I propose an approach that may allow one to trust such devices after flashing them with custom software.</p>
+<p><strong>Suspended Continuity Detection</strong> is meant to be stronger than just relying on Secure Boot. And I don’t have Secure Boot to rely on anyway because I rooted the device and unlocked the bootloader.</p>
+<h2 id="architecture">Architecture</h2>
+<ul>
+<li>Two Linux root partitions exist on the device.</li>
+<li>The device’s bootloader boots to the first Linux partition. I trust that first Linux at flash time. After that, it is the unsecured one.</li>
+<li>From the GUI of the unsecured Linux it is possible to kexec into the second Linux root partition using a fully updated kernel, and the second partition is decrypted using a passphrase that is entered for that boot to succeed.</li>
+</ul>
+<h2 id="assumptions">Assumptions</h2>
+<p>The security of the procedure holds under the following assumptions:</p>
+<ul>
+<li>
+<p>No one has accessed the device before this setup, and no one else knows the passphrase that unlocks the second Linux.</p>
+</li>
+<li>
+<p>I trust the first Linux at flash time, when I write it to the device myself. When I leave the device, I have already flashed that first Linux, booted into the second Linux, locked the screen, and suspended it.</p>
+</li>
+<li>
+<p>The second Linux is kept at full strength: a fully updated kernel, and the rest of that environment maintained with the same care.</p>
+</li>
+<li>
+<p><strong>If the device rebooted while I was away, I stop trusting it</strong>. I can see that reboot, because the device is waiting at the unlock prompt.</p>
+</li>
+<li>
+<p>I assume that my second environment cannot be faked. Only I know how that environment looks, which applications it contained, and the state I left in it. An attacker who did not continue that live session cannot reproduce it. That is how I detect the first unauthorized access that modified the running device.</p>
+</li>
+<li>
+<p>I charge the device regularly. If the battery is exhausted, the machine is off. I treat that as a reboot, and it needs the same revalidation.</p>
+</li>
+<li>
+<p>I leave out sophisticated residual-RAM hardware attacks, and extremely invasive hardware attacks, even if a hacker physically obtained the device.</p>
+</li>
+<li>
+<p>This is a personal procedure. It is meant for a device that I set up, carry, charge, and inspect myself.</p>
+</li>
+</ul>
+<h2 id="why-the-boot-chain-is-the-problem">Why the boot chain is the problem</h2>
+<p>Secure Boot is the usual way to make a machine start only software that I am willing to trust. On this device the keys belong to the vendor, or the bootloader is unlocked so that my own Linux can run at all. Either way, I cannot put my own keys in charge of the first instruction after power-on.</p>
+<p>That leaves a gap that encryption alone does not close. Encryption protects the second Linux while it is locked. The code that asks me to unlock it still has to come from somewhere. On a normal boot, that somewhere is the first Linux, its kernel, and whatever initramfs or unlocker I flashed. Anyone who can rewrite those pieces can show me a familiar unlock screen and wait.</p>
+<p>So the question I actually care about is narrower than “can this device boot securely?” It is: <strong>can I tell whether the device is still inside a session that I started</strong>?</p>
+<h2 id="the-handoff">The handoff</h2>
+<p>The device starts in a first Linux. That system can see the encrypted volume of the second Linux. I enter the passphrase, unlock that volume, and <code>kexec</code> into the second kernel. After the jump, the first Linux is gone. The second Linux is the machine I actually use.</p>
+<p>The passphrase stays in my head. It is not written to disk, not stored in the first Linux, and not left behind for the next boot. A later cold start has to ask me again.</p>
+<p>I trust the first Linux at flash time, and I still treat it as trusted when I perform this handoff. I flashed it, I booted it, I unlocked the second Linux, and I watched the second environment come up. After that, the running second Linux is the session I rely on. The first Linux can sit idle on disk. I do not need it again until the next boot, and the next boot is already a different situation.</p>
+<h2 id="suspended-continuity">Suspended continuity</h2>
+<p>When I leave the device, it is suspended inside that second Linux. The screen is locked. The encrypted volume is still open in the running kernel, which is the normal state of a suspended encrypted system. Confidentiality now depends on the suspended session remaining intact: an uncompromised kernel, uncompromised firmware, a lock screen, and no one extracting secrets from RAM.</p>
+<p>As long as that session continues, the device has not gone back through firmware, the first Linux, or a fresh unlock prompt. Continuity of the suspended second Linux is the trust anchor. I call the check for that continuity suspended continuity detection.</p>
+<h2 id="wake-from-suspend-validation">Wake-from-suspend validation</h2>
+<p>This is the main usage nuance with this approach.</p>
+<p>I pick the device up and wake it. If it is still in the locked second Linux, I unlock the screen and look at the environment. The applications, the layout, and the state I left are the canary. I assume that environment cannot be faked. If it is the one I know, continuity held, and I keep using the device.</p>
+<p>If the device is waiting for the disk passphrase, continuity is already broken. Firmware has started the machine again. The first Linux, the unlocker, or the prompt itself may have been replaced. I do not enter the passphrase. Entering it is exactly what a fake prompt is waiting for. I stop trusting the device, flash it again, and bring the second Linux up myself.</p>
+<p>The same rule applies after an empty battery, a crash that powered the machine off, or any other start that I did not witness. A reboot I caused myself, while I was present, is a new handoff. A reboot that happened while I was away is a trust break.</p>
+<p>The canary is for the live session. It tells me whether the second environment was resumed, altered, and put back to sleep. A rewrite of the idle first Linux on disk may stay invisible until the next boot. That rewrite matters when the device starts again, and that start is already a trust break.</p>
+<h2 id="limits">Limits</h2>
+<p>Suspended continuity only covers the time between a handoff I performed and the next boot, and it can only be useful in the absence of the hardware-based validation approach (TPM and Secure Boot), or if you don’t trust the hardware of that validation.</p>
+<p>While the device is suspended, the disk is unlocked in RAM. Encryption still protects a powered-off device whose passphrase was never typed into a compromised prompt. The suspended state needs the other assumptions: a strong second Linux, a lock screen, and no residual-RAM or invasive hardware attack.</p>
+<p>Charging is part of keeping continuity. A device that dies in a bag comes back as a machine that needs to be rebuilt and retrusted (e.g. reflashed), even if nobody touched it.</p>
+<p>Within those limits, the device can stay useful without vendor secure boot keys. I trust a session I started, I leave that session suspended, and I treat every later boot as a request to start over.</p>
+</div>
+        
+          <p class="post-tags">
+            The entry was tagged
+            
+              '<a href="/tags/linux/">Linux</a>' and
+              '<a href="/tags/security/">Security</a>'
+          </p>
+        
+      </article>
+      
+        <aside class="contents-desktop">
+          <nav aria-label="Table of contents">
+            <p class="contents-title">Contents</p>
+            <ol>
+              
+                <li>
+                  <a href="#architecture">Architecture</a>
+                </li>
+              
+                <li>
+                  <a href="#assumptions">Assumptions</a>
+                </li>
+              
+                <li>
+                  <a href="#why-the-boot-chain-is-the-problem">Why the boot chain is the problem</a>
+                </li>
+              
+                <li>
+                  <a href="#the-handoff">The handoff</a>
+                </li>
+              
+                <li>
+                  <a href="#suspended-continuity">Suspended continuity</a>
+                </li>
+              
+                <li>
+                  <a href="#wake-from-suspend-validation">Wake-from-suspend validation</a>
+                </li>
+              
+                <li>
+                  <a href="#limits">Limits</a>
+                </li>
+              
+            </ol>
+          </nav>
+        </aside>
+      
+    </div>
+  </div>
+  <hr class="post-rule post-rule-end">
+  <div class="wrap">
+    <div class="share-row">
+      <div class="share-group">
+        <h2 class="share-title">Share this post</h2>
+        <ul class="share-icons">
+          <li>
+            <a title="Share on X" target="_blank" rel="noopener noreferrer"
+               href="https://twitter.com/intent/tweet?text=Suspended%20Continuity%20Detection%20by%20%40DanAloni&amp;url=https%3A//blog.aloni.org/posts/suspended-continuity-detection/">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg>
+              <span class="visually-hidden">Share on X</span>
+            </a>
+          </li>
+          <li>
+            <a title="Share on LinkedIn" target="_blank" rel="noopener noreferrer"
+               href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//blog.aloni.org/posts/suspended-continuity-detection/">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 01107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"></path></svg>
+              <span class="visually-hidden">Share on LinkedIn</span>
+            </a>
+          </li>
+          <li>
+            <button id="copy-link" class="share-copy" type="button" title="Copy post link">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M314.222 197.78c51.091 51.091 54.377 132.287 9.75 187.16-6.242 7.73-2.784 3.865-84.94 86.02-54.696 54.696-143.266 54.745-197.99 0-54.711-54.69-54.734-143.255 0-197.99 32.773-32.773 51.835-51.899 63.409-63.457 7.463-7.452 20.331-2.354 20.486 8.192a173.31 173.31 0 004.746 37.828c.966 4.029-.272 8.269-3.202 11.198L80.632 312.57c-32.755 32.775-32.887 85.892 0 118.8 32.775 32.755 85.892 32.887 118.8 0l75.19-75.2c32.718-32.725 32.777-86.013 0-118.79a83.722 83.722 0 00-22.814-16.229c-4.623-2.233-7.182-7.25-6.561-12.346 1.356-11.122 6.296-21.885 14.815-30.405l4.375-4.375c3.625-3.626 9.177-4.594 13.76-2.294 12.999 6.524 25.187 15.211 36.025 26.049zM470.958 41.04c-54.724-54.745-143.294-54.696-197.99 0-82.156 82.156-78.698 78.29-84.94 86.02-44.627 54.873-41.341 136.069 9.75 187.16 10.838 10.838 23.026 19.525 36.025 26.049 4.582 2.3 10.134 1.331 13.76-2.294l4.375-4.375c8.52-8.519 13.459-19.283 14.815-30.405.621-5.096-1.938-10.113-6.561-12.346a83.706 83.706 0 01-22.814-16.229c-32.777-32.777-32.718-86.065 0-118.79l75.19-75.2c32.908-32.887 86.025-32.755 118.8 0 32.887 32.908 32.755 86.025 0 118.8l-45.848 45.84c-2.93 2.929-4.168 7.169-3.202 11.198a173.31 173.31 0 014.746 37.828c.155 10.546 13.023 15.644 20.486 8.192 11.574-11.558 30.636-30.684 63.409-63.457 54.733-54.735 54.71-143.3-.001-197.991z"></path></svg>
+              <span class="visually-hidden">Copy post link</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      
+      <div class="share-group share-previous">
+        <a href="/posts/a-honest-human-opinion/">
+          <span class="share-title">Previous post</span>
+          <span class="share-previous-title">A honest human opinion</span>
+          <span class="share-previous-date">December 28, 2026</span>
+        </a>
+      </div>
+      
+      
+      <div class="share-group share-follow">
+        <h2 class="share-title">Follow author</h2>
+        <ul class="share-icons">
+          <li>
+            <a href="https://twitter.com/DanAloni" title="Follow author">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg>
+              <span class="visually-hidden">Follow author</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      
+    </div>
+  </div>
+
+    </main>
+  </div>
+  <footer class="site-footer">
+    <nav class="social-nav" aria-label="Social">
+      <a href="/atom.xml" aria-label="RSS">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/><path d="M5.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm-3-8.5a1 1 0 0 1 1-1c5.523 0 10 4.477 10 10a1 1 0 1 1-2 0 8 8 0 0 0-8-8 1 1 0 0 1-1-1zm0 4a1 1 0 0 1 1-1 6 6 0 0 1 6 6 1 1 0 1 1-2 0 4 4 0 0 0-4-4 1 1 0 0 1-1-1z"/></svg>
+      </a>
+      
+      <a href="https://x.com/DanAloni" aria-label="X">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg>
+      </a>
+      
+      
+      <a href="https://github.com/da-x" aria-label="GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+      </a>
+      
+    </nav>
+    <p class="copyright">© 2010-2027 Dan Aloni</p>
+  </footer>
+</body>
+</html>

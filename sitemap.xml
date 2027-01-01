@@ -130,6 +130,9 @@
     <loc>https://blog.aloni.org/posts/success-of-vm-infrastructure-explained-by-historically-crippled-os-design/</loc>
   </url>
   <url>
+    <loc>https://blog.aloni.org/posts/suspended-continuity-detection/</loc>
+  </url>
+  <url>
     <loc>https://blog.aloni.org/posts/symbolic-gradients-with-plain-haskell/</loc>
   </url>
   <url>
@@ -185,6 +188,9 @@
   </url>
   <url>
     <loc>https://blog.aloni.org/tags/rust/</loc>
+  </url>
+  <url>
+    <loc>https://blog.aloni.org/tags/security/</loc>
   </url>
   <url>
     <loc>https://blog.aloni.org/tags/shell/</loc>

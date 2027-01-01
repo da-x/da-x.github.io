@@ -5,8 +5,79 @@
   <link href="https://blog.aloni.org/atom.xml" rel="self" type="application/atom+xml"/>
   <link href="https://blog.aloni.org"/>
   <generator>blog</generator>
-  <updated>2026-12-28T00:00:00+00:00</updated>
+  <updated>2027-01-01T00:00:00+00:00</updated>
   <id>https://blog.aloni.org/atom.xml</id>
+  <entry>
+    <title>Suspended Continuity Detection</title>
+    <published>2027-01-01T00:00:00+00:00</published>
+    <updated>2027-01-01T00:00:00+00:00</updated>
+    <link href="https://blog.aloni.org/posts/suspended-continuity-detection/" type="text/html"/>
+    <id>https://blog.aloni.org/posts/suspended-continuity-detection/</id>
+    <content type="html">&lt;p&gt;Using coding agents these days makes it very easy to do these two things:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Hack devices such as phones and tablets and ‘fix them up’. Completely upgrade their software and continue to enjoy old devices.&lt;/li&gt;
+&lt;li&gt;Attack said devices and install malware on them very efficiently. Think that your coding agent can infiltrate a key logger for any kind of software stack.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Here I propose an approach that may allow one to trust such devices after flashing them with custom software.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Suspended Continuity Detection&lt;/strong&gt; is meant to be stronger than just relying on Secure Boot. And I don’t have Secure Boot to rely on anyway because I rooted the device and unlocked the bootloader.&lt;/p&gt;
+&lt;h2 id=&quot;architecture&quot;&gt;Architecture&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Two Linux root partitions exist on the device.&lt;/li&gt;
+&lt;li&gt;The device’s bootloader boots to the first Linux partition. I trust that first Linux at flash time. After that, it is the unsecured one.&lt;/li&gt;
+&lt;li&gt;From the GUI of the unsecured Linux it is possible to kexec into the second Linux root partition using a fully updated kernel, and the second partition is decrypted using a passphrase that is entered for that boot to succeed.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;assumptions&quot;&gt;Assumptions&lt;/h2&gt;
+&lt;p&gt;The security of the procedure holds under the following assumptions:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;No one has accessed the device before this setup, and no one else knows the passphrase that unlocks the second Linux.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;I trust the first Linux at flash time, when I write it to the device myself. When I leave the device, I have already flashed that first Linux, booted into the second Linux, locked the screen, and suspended it.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;The second Linux is kept at full strength: a fully updated kernel, and the rest of that environment maintained with the same care.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;If the device rebooted while I was away, I stop trusting it&lt;/strong&gt;. I can see that reboot, because the device is waiting at the unlock prompt.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;I assume that my second environment cannot be faked. Only I know how that environment looks, which applications it contained, and the state I left in it. An attacker who did not continue that live session cannot reproduce it. That is how I detect the first unauthorized access that modified the running device.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;I charge the device regularly. If the battery is exhausted, the machine is off. I treat that as a reboot, and it needs the same revalidation.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;I leave out sophisticated residual-RAM hardware attacks, and extremely invasive hardware attacks, even if a hacker physically obtained the device.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;This is a personal procedure. It is meant for a device that I set up, carry, charge, and inspect myself.&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;why-the-boot-chain-is-the-problem&quot;&gt;Why the boot chain is the problem&lt;/h2&gt;
+&lt;p&gt;Secure Boot is the usual way to make a machine start only software that I am willing to trust. On this device the keys belong to the vendor, or the bootloader is unlocked so that my own Linux can run at all. Either way, I cannot put my own keys in charge of the first instruction after power-on.&lt;/p&gt;
+&lt;p&gt;That leaves a gap that encryption alone does not close. Encryption protects the second Linux while it is locked. The code that asks me to unlock it still has to come from somewhere. On a normal boot, that somewhere is the first Linux, its kernel, and whatever initramfs or unlocker I flashed. Anyone who can rewrite those pieces can show me a familiar unlock screen and wait.&lt;/p&gt;
+&lt;p&gt;So the question I actually care about is narrower than “can this device boot securely?” It is: &lt;strong&gt;can I tell whether the device is still inside a session that I started&lt;/strong&gt;?&lt;/p&gt;
+&lt;h2 id=&quot;the-handoff&quot;&gt;The handoff&lt;/h2&gt;
+&lt;p&gt;The device starts in a first Linux. That system can see the encrypted volume of the second Linux. I enter the passphrase, unlock that volume, and &lt;code&gt;kexec&lt;/code&gt; into the second kernel. After the jump, the first Linux is gone. The second Linux is the machine I actually use.&lt;/p&gt;
+&lt;p&gt;The passphrase stays in my head. It is not written to disk, not stored in the first Linux, and not left behind for the next boot. A later cold start has to ask me again.&lt;/p&gt;
+&lt;p&gt;I trust the first Linux at flash time, and I still treat it as trusted when I perform this handoff. I flashed it, I booted it, I unlocked the second Linux, and I watched the second environment come up. After that, the running second Linux is the session I rely on. The first Linux can sit idle on disk. I do not need it again until the next boot, and the next boot is already a different situation.&lt;/p&gt;
+&lt;h2 id=&quot;suspended-continuity&quot;&gt;Suspended continuity&lt;/h2&gt;
+&lt;p&gt;When I leave the device, it is suspended inside that second Linux. The screen is locked. The encrypted volume is still open in the running kernel, which is the normal state of a suspended encrypted system. Confidentiality now depends on the suspended session remaining intact: an uncompromised kernel, uncompromised firmware, a lock screen, and no one extracting secrets from RAM.&lt;/p&gt;
+&lt;p&gt;As long as that session continues, the device has not gone back through firmware, the first Linux, or a fresh unlock prompt. Continuity of the suspended second Linux is the trust anchor. I call the check for that continuity suspended continuity detection.&lt;/p&gt;
+&lt;h2 id=&quot;wake-from-suspend-validation&quot;&gt;Wake-from-suspend validation&lt;/h2&gt;
+&lt;p&gt;This is the main usage nuance with this approach.&lt;/p&gt;
+&lt;p&gt;I pick the device up and wake it. If it is still in the locked second Linux, I unlock the screen and look at the environment. The applications, the layout, and the state I left are the canary. I assume that environment cannot be faked. If it is the one I know, continuity held, and I keep using the device.&lt;/p&gt;
+&lt;p&gt;If the device is waiting for the disk passphrase, continuity is already broken. Firmware has started the machine again. The first Linux, the unlocker, or the prompt itself may have been replaced. I do not enter the passphrase. Entering it is exactly what a fake prompt is waiting for. I stop trusting the device, flash it again, and bring the second Linux up myself.&lt;/p&gt;
+&lt;p&gt;The same rule applies after an empty battery, a crash that powered the machine off, or any other start that I did not witness. A reboot I caused myself, while I was present, is a new handoff. A reboot that happened while I was away is a trust break.&lt;/p&gt;
+&lt;p&gt;The canary is for the live session. It tells me whether the second environment was resumed, altered, and put back to sleep. A rewrite of the idle first Linux on disk may stay invisible until the next boot. That rewrite matters when the device starts again, and that start is already a trust break.&lt;/p&gt;
+&lt;h2 id=&quot;limits&quot;&gt;Limits&lt;/h2&gt;
+&lt;p&gt;Suspended continuity only covers the time between a handoff I performed and the next boot, and it can only be useful in the absence of the hardware-based validation approach (TPM and Secure Boot), or if you don’t trust the hardware of that validation.&lt;/p&gt;
+&lt;p&gt;While the device is suspended, the disk is unlocked in RAM. Encryption still protects a powered-off device whose passphrase was never typed into a compromised prompt. The suspended state needs the other assumptions: a strong second Linux, a lock screen, and no residual-RAM or invasive hardware attack.&lt;/p&gt;
+&lt;p&gt;Charging is part of keeping continuity. A device that dies in a bag comes back as a machine that needs to be rebuilt and retrusted (e.g. reflashed), even if nobody touched it.&lt;/p&gt;
+&lt;p&gt;Within those limits, the device can stay useful without vendor secure boot keys. I trust a session I started, I leave that session suspended, and I treat every later boot as a request to start over.&lt;/p&gt;
+</content>
+  </entry>
   <entry>
     <title>A honest human opinion</title>
     <published>2026-12-28T00:00:00+00:00</published>
